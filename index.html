@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>PHANTOM</title>
+<meta property="og:title" content="PHANTOM">
+<meta property="og:description" content="The reversible shelter system for inaccessible terrain.">
+<meta property="og:image" content="https://ttui81.github.io/phantom-phone/assets/og-preview.jpg">
+<meta property="og:url" content="https://ttui81.github.io/phantom-phone/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.css" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.js"></script>
+<style>
+:root {
+  --green: #3d5c3d;
+  --orange: #f36e30;
+  --mono: 'Space Mono', monospace;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  --sb: env(safe-area-inset-bottom, 0px);
+  --st: env(safe-area-inset-top, 0px);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: var(--font); background: #fff; overflow-x: hidden; overscroll-behavior-y: none; }
+button { font-family: var(--font); -webkit-tap-highlight-color: transparent; cursor: pointer; }
+a { -webkit-tap-highlight-color: transparent; }
+img { display: block; }
+
+/* ════════════════════════════════════════
+   INTRO
+════════════════════════════════════════ */
+#intro { min-height: 100svh; overflow-y: auto; }
+
+/* Hero */
+.hero {
+  position: relative;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 28px calc(7svh + var(--sb));
+  background: #000;
+  overflow: hidden;
+}
+.hero-video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 45%, rgba(0,0,0,.58) 100%);
+}
+.hero-content { position: relative; z-index: 1; }
+.hero-title {
+  font-size: clamp(72px, 20vw, 108px);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: .88;
+  color: #fff;
+  margin-bottom: 14px;
+}
+.hero-tagline {
+  font-size: 16px;
+  font-weight: 400;
+  color: rgba(255,255,255,.72);
+  line-height: 1.45;
+  margin-bottom: 28px;
+  max-width: 260px;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 32px;
+  border-radius: 50px;
+  border: none;
+  background: var(--green);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+.hero-cta:active { background: #2d4a2d; }
+.hero-scroll {
+  position: absolute;
+  bottom: 22px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 7px; letter-spacing: .14em;
+  text-transform: uppercase; color: rgba(255,255,255,.32);
+  animation: bob 2s ease-in-out infinite;
+}
+@keyframes bob { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(5px)} }
+
+/* What is PHANTOM */
+.s-what {
+  background: #fff;
+  padding: 64px 28px 56px;
+}
+.s-label {
+  font-family: var(--mono);
+  font-size: 9px; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 14px;
+}
+.s-heading {
+  font-size: clamp(28px, 7vw, 38px);
+  font-weight: 700; letter-spacing: -.03em; line-height: 1.05;
+  color: #1d1d1f; margin-bottom: 18px;
+}
+.s-body {
+  font-size: 15px; line-height: 1.68;
+  color: rgba(29,29,31,.60); margin-bottom: 10px;
+}
+
+/* Locations */
+.s-locs { background: #f5f5f7; padding: 56px 0 48px; }
+.s-locs-hdr { padding: 0 24px; margin-bottom: 20px; }
+.s-locs-hdr .s-heading { color: #1d1d1f; }
+.loc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px; padding: 0 16px;
+}
+.loc-item {
+  position: relative; border-radius: 14px;
+  overflow: hidden; aspect-ratio: 3/4; background: #ccc;
+}
+.loc-item.wide { grid-column: 1/-1; aspect-ratio: 16/9; }
+.loc-item img { width: 100%; height: 100%; object-fit: cover; }
+.loc-cap {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 28px 12px 11px;
+  background: linear-gradient(to top, rgba(0,0,0,.65), transparent);
+  font-family: var(--mono); font-size: 8px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.9);
+}
+
+/* Founder */
+.s-founder { background: #fff; padding: 64px 28px 72px; }
+.founder-row { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 20px; }
+.founder-photo { width: 96px; height: 120px; border-radius: 14px; overflow: hidden; flex-shrink: 0; }
+.founder-photo img { width: 100%; height: 100%; object-fit: cover; }
+.founder-name { font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: #1d1d1f; margin-bottom: 4px; }
+.founder-role { font-family: var(--mono); font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(29,29,31,.38); }
+.founder-bio { font-size: 14px; line-height: 1.65; color: rgba(29,29,31,.58); margin-bottom: 22px; }
+.contact-links { display: flex; flex-direction: column; gap: 12px; }
+.contact-link {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  letter-spacing: .07em; text-transform: uppercase;
+  color: rgba(29,29,31,.45); text-decoration: none;
+}
+.contact-link:active { color: var(--green); }
+
+/* ════════════════════════════════════════
+   PLATFORM
+════════════════════════════════════════ */
+#platform {
+  display: none;
+  position: fixed; inset: 0;
+  flex-direction: column;
+  background: #f5f5f7;
+}
+#platform.show { display: flex; }
+
+/* Top bar */
+.topbar {
+  background: var(--green);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px;
+  height: calc(52px + var(--st));
+  padding-top: var(--st);
+  flex-shrink: 0;
+}
+.topbar-logo {
+  display: flex; align-items: center; gap: 8px;
+  color: #fff; font-size: 12px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+}
+.topbar-logo img { height: 20px; }
+.topbar-home {
+  background: rgba(255,255,255,.14);
+  border: 0.5px solid rgba(255,255,255,.22);
+  border-radius: 6px; color: #fff;
+  font-family: var(--mono); font-size: 8px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  padding: 7px 11px;
+}
+
+/* Body */
+.plat-body { flex: 1; position: relative; overflow: hidden; }
+
+/* Step panels */
+.step {
+  display: none; position: absolute; inset: 0;
+  flex-direction: column; overflow: hidden;
+}
+.step.active { display: flex; }
+
+/* Bottom nav */
+.botnav {
+  height: calc(58px + var(--sb));
+  padding-bottom: var(--sb);
+  background: #fff;
+  border-top: 0.5px solid rgba(0,0,0,.09);
+  display: flex; flex-shrink: 0;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px;
+  background: none; border: none;
+  font-family: var(--mono); font-size: 7px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: rgba(0,0,0,.32); transition: color .15s;
+}
+.nav-btn.active { color: var(--green); }
+.nav-num {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+  background: rgba(0,0,0,.07); color: rgba(0,0,0,.38);
+  transition: all .15s; margin-bottom: 1px;
+}
+.nav-btn.active .nav-num { background: var(--green); color: #fff; }
+.nav-btn.done .nav-num { background: rgba(61,92,61,.15); color: var(--green); }
+
+/* ── STEP 1: MAP ── */
+#step-site { background: #000; }
+#mapbox { flex: 1; }
+
+.sheet {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: #fff; border-radius: 22px 22px 0 0;
+  padding: 0 16px 16px;
+  transform: translateY(calc(100% - 88px));
+  transition: transform .35s cubic-bezier(.32,.72,0,1);
+  max-height: 78svh; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.sheet.open { transform: translateY(0); }
+.sheet-pill {
+  width: 38px; height: 4px; border-radius: 2px;
+  background: rgba(0,0,0,.14); margin: 12px auto 0;
+}
+.sheet-peek {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0 0;
+}
+.sheet-peek-label {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase; color: rgba(0,0,0,.38);
+}
+.sheet-peek-action {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--green);
+  background: none; border: none; padding: 0;
+}
+.preset-list { display: flex; flex-direction: column; gap: 7px; margin-top: 14px; }
+.preset-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 13px; border-radius: 12px;
+  background: rgba(0,0,0,.03); border: 0.5px solid rgba(0,0,0,.07);
+}
+.preset-row.sel { background: rgba(61,92,61,.07); border-color: rgba(61,92,61,.28); }
+.preset-flag { font-size: 20px; line-height: 1; }
+.preset-info { flex: 1; }
+.preset-name { font-size: 14px; font-weight: 600; color: #1d1d1f; }
+.preset-sub { font-family: var(--mono); font-size: 8px; color: rgba(0,0,0,.38); margin-top: 2px; }
+.preset-elev { font-family: var(--mono); font-size: 9px; font-weight: 700; color: rgba(0,0,0,.38); }
+
+.sel-info { padding: 14px 0 4px; display: none; }
+.sel-name { font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: #1d1d1f; margin-bottom: 4px; }
+.sel-coords { font-family: var(--mono); font-size: 9px; color: rgba(0,0,0,.38); margin-bottom: 16px; }
+.btn-primary {
+  width: 100%; padding: 16px; border-radius: 13px; border: none;
+  background: var(--green); color: #fff;
+  font-size: 15px; font-weight: 600; letter-spacing: -.01em;
+  margin-top: 8px;
+}
+.btn-primary:active { background: #2d4a2d; }
+
+/* ── STEP 2: ANALYSE ── */
+#step-analyse {
+  background: #f5f5f7;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 16px;
+}
+.site-banner {
+  background: var(--green); border-radius: 16px;
+  padding: 20px 20px 18px; margin-bottom: 14px; color: #fff;
+}
+.site-banner-name { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 4px; }
+.site-banner-coords { font-family: var(--mono); font-size: 9px; color: rgba(255,255,255,.55); }
+.metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.metric-card {
+  background: #fff; border-radius: 14px; padding: 15px 14px;
+  border: 0.5px solid rgba(0,0,0,.07);
+}
+.metric-card.full { grid-column: 1/-1; }
+.metric-label {
+  font-family: var(--mono); font-size: 7px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: rgba(0,0,0,.32); margin-bottom: 8px;
+}
+.metric-val {
+  font-size: 24px; font-weight: 700; letter-spacing: -.02em;
+  color: #1d1d1f; line-height: 1;
+}
+.metric-unit { font-family: var(--mono); font-size: 9px; color: rgba(0,0,0,.38); margin-top: 4px; }
+.viability-bar-wrap { height: 6px; background: rgba(0,0,0,.07); border-radius: 3px; margin-top: 10px; }
+.viability-bar { height: 100%; border-radius: 3px; background: var(--green); width: 0; transition: width .7s ease; }
+.viability-foot { display: flex; justify-content: space-between; margin-top: 6px; }
+.viability-foot span { font-family: var(--mono); font-size: 8px; }
+
+/* ── STEP 3: PROGRAM ── */
+#step-program {
+  background: #f5f5f7;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 16px;
+}
+.step-hdr { margin-bottom: 18px; }
+.step-hdr-title { font-size: 26px; font-weight: 700; letter-spacing: -.03em; color: #1d1d1f; margin-bottom: 4px; }
+.step-hdr-sub { font-size: 13px; color: rgba(0,0,0,.4); line-height: 1.45; }
+.prog-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.prog-card {
+  background: #fff; border-radius: 16px; padding: 18px;
+  border: 1.5px solid transparent;
+}
+.prog-card.sel { border-color: var(--green); background: rgba(61,92,61,.03); }
+.prog-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+.prog-card-name { font-size: 17px; font-weight: 700; letter-spacing: -.02em; color: #1d1d1f; }
+.prog-badge {
+  font-family: var(--mono); font-size: 7px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  padding: 3px 7px; border-radius: 4px;
+  background: rgba(61,92,61,.1); color: var(--green);
+}
+.prog-desc { font-size: 13px; color: rgba(0,0,0,.5); line-height: 1.5; margin-bottom: 12px; }
+.prog-stats { display: flex; gap: 20px; }
+.prog-stat-k { font-family: var(--mono); font-size: 7px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(0,0,0,.3); margin-bottom: 2px; }
+.prog-stat-v { font-size: 13px; font-weight: 700; color: #1d1d1f; }
+
+/* ── STEP 4: GENERATE ── */
+#step-generate {
+  background: #1a1a1a;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 32px 28px; text-align: center;
+}
+.gen-icon {
+  width: 76px; height: 76px; border-radius: 22px;
+  background: rgba(61,92,61,.25);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 22px;
+}
+.gen-title { font-size: 22px; font-weight: 700; letter-spacing: -.03em; color: #fff; margin-bottom: 10px; }
+.gen-sub { font-size: 14px; color: rgba(255,255,255,.42); line-height: 1.6; max-width: 270px; margin: 0 auto 32px; }
+.gen-site-tag {
+  background: rgba(61,92,61,.2); border: 0.5px solid rgba(61,92,61,.4);
+  border-radius: 8px; padding: 10px 16px; margin-bottom: 24px;
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.6);
+  text-align: center;
+}
+.gen-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 16px 32px; border-radius: 50px; border: none;
+  background: var(--green); color: #fff;
+  font-size: 15px; font-weight: 600; text-decoration: none; letter-spacing: -.01em;
+}
+.gen-btn:active { background: #2d4a2d; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ INTRO ══════════ -->
+<div id="intro">
+
+  <section class="hero">
+    <video class="hero-video" autoplay loop muted playsinline preload="auto" poster="assets/hero-poster.jpg">
+      <source src="assets/hero-video.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1 class="hero-title">PHANTOM</h1>
+      <p class="hero-tagline">The reversible shelter system for inaccessible terrain.</p>
+      <button class="hero-cta" id="cta-btn">
+        Build your expedition
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="hero-scroll">
+      <svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Scroll
+    </div>
+  </section>
+
+  <section class="s-what">
+    <div class="s-label">What is PHANTOM</div>
+    <h2 class="s-heading">Built for the places you can't reach.</h2>
+    <p class="s-body">A modular shelter system engineered for remote, inaccessible terrain. Deployed entirely by helicopter, it adapts to slopes up to 35° without a single point of excavation.</p>
+    <p class="s-body">Every element is reversible — assembled without permanent fixings, leaving no trace on the landscape.</p>
+  </section>
+
+  <section class="s-locs">
+    <div class="s-locs-hdr">
+      <div class="s-label">Fragile Ecosystems</div>
+      <h2 class="s-heading">Where it matters most</h2>
+    </div>
+    <div class="loc-grid">
+      <div class="loc-item wide">
+        <img src="assets/loc-patagonia.jpg" alt="Patagonia">
+        <div class="loc-cap">Torres del Paine · Chile</div>
+      </div>
+      <div class="loc-item">
+        <img src="assets/loc-iceland.jpg" alt="Iceland">
+        <div class="loc-cap">Vatnajökull · Iceland</div>
+      </div>
+      <div class="loc-item">
+        <img src="assets/loc-norway.jpg" alt="Norway">
+        <div class="loc-cap">Svalbard · Norway</div>
+      </div>
+      <div class="loc-item">
+        <img src="assets/loc-canada.jpg" alt="Canada">
+        <div class="loc-cap">Banff · Canada</div>
+      </div>
+      <div class="loc-item">
+        <img src="assets/loc-malaysia.jpg" alt="Malaysia">
+        <div class="loc-cap">Borneo · Malaysia</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-founder">
+    <div class="s-label">The designer</div>
+    <div class="founder-row">
+      <div class="founder-photo"><img src="assets/matteo.png" alt="Matteo Maigray Botta"></div>
+      <div>
+        <div class="founder-name">Matteo Maigray Botta</div>
+        <div class="founder-role">Designer · IAAC MAA02 · 2025/26</div>
+      </div>
+    </div>
+    <p class="founder-bio">Architecture and computational design thesis exploring reversible modular shelters for extreme alpine environments — where permanence is not an option and every trace matters.</p>
+    <div class="contact-links">
+      <a href="mailto:matteo.maigraij.botta@student.iaac.net" class="contact-link">
+        <svg width="14" height="14" viewBox="0 0 12 12" fill="none"><rect x="1" y="2.5" width="10" height="7" rx="1" stroke="currentColor" stroke-width="1"/><path d="M1 3.5l5 3.5 5-3.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+        matteo.maigraij.botta@student.iaac.net
+      </a>
+      <a href="tel:+32489041516" class="contact-link">
+        <svg width="14" height="14" viewBox="0 0 12 12" fill="none"><path d="M2 2h3l1 2.5-1.5 1a6 6 0 003 3l1-1.5L11 8v3a1 1 0 01-1 1A9 9 0 012 3a1 1 0 011-1z" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+        +32 489 041 516
+      </a>
+      <a href="https://www.linkedin.com/in/matteo-maigraij-botta-7b2b99239/" target="_blank" class="contact-link">
+        <svg width="14" height="14" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1"/><path d="M4 5v4M4 3.5v.01M6 9V7c0-1.1.9-2 2-2s2 .9 2 2v2" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+        LinkedIn Profile
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<!-- ══════════ PLATFORM ══════════ -->
+<div id="platform">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <img src="assets/favicon.png" alt="">
+      PHANTOM
+    </div>
+    <button class="topbar-home" id="btn-home">← Home</button>
+  </div>
+
+  <div class="plat-body">
+
+    <!-- STEP 1: SITE -->
+    <div class="step active" id="step-site">
+      <div id="mapbox"></div>
+      <div class="sheet" id="sheet">
+        <div class="sheet-pill" id="sheet-pill"></div>
+        <div class="sheet-peek">
+          <span class="sheet-peek-label" id="sheet-label">Expedition Sites</span>
+          <button class="sheet-peek-action" id="sheet-toggle">Show ↑</button>
+        </div>
+        <div id="sheet-presets">
+          <div class="preset-list" id="preset-list"></div>
+        </div>
+        <div class="sel-info" id="sel-info">
+          <div class="sel-name" id="sel-name">—</div>
+          <div class="sel-coords" id="sel-coords">—</div>
+          <button class="btn-primary" id="btn-analyse">Analyse this site →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: ANALYSE -->
+    <div class="step" id="step-analyse">
+      <div class="site-banner">
+        <div class="site-banner-name" id="az-name">—</div>
+        <div class="site-banner-coords" id="az-coords">—</div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Elevation</div>
+          <div class="metric-val" id="az-elev">—</div>
+          <div class="metric-unit">metres asl</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Max Slope</div>
+          <div class="metric-val">≤35°</div>
+          <div class="metric-unit">viable zone</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Climate</div>
+          <div class="metric-val" id="az-climate" style="font-size:16px;line-height:1.2">—</div>
+          <div class="metric-unit" id="az-climate-sub">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Helicopter</div>
+          <div class="metric-val" style="font-size:18px;color:var(--green)">✓</div>
+          <div class="metric-unit">confirmed</div>
+        </div>
+        <div class="metric-card full">
+          <div class="metric-label">Site Viability Score</div>
+          <div class="viability-bar-wrap"><div class="viability-bar" id="az-bar"></div></div>
+          <div class="viability-foot">
+            <span style="color:rgba(0,0,0,.32);font-size:7px">SUITABILITY</span>
+            <span id="az-score" style="font-weight:700;color:var(--green)">—</span>
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary" id="btn-program">Choose Program →</button>
+    </div>
+
+    <!-- STEP 3: PROGRAM -->
+    <div class="step" id="step-program">
+      <div class="step-hdr">
+        <div class="step-hdr-title">Select Program</div>
+        <div class="step-hdr-sub">Choose the function for your expedition shelter.</div>
+      </div>
+      <div class="prog-cards" id="prog-cards"></div>
+      <button class="btn-primary" id="btn-generate">Generate →</button>
+    </div>
+
+    <!-- STEP 4: GENERATE -->
+    <div class="step" id="step-generate">
+      <div class="gen-icon">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#3d5c3d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="gen-title" id="gen-title">Aggregation ready</div>
+      <div class="gen-site-tag" id="gen-tag">—</div>
+      <div class="gen-sub">The 3D terrain embedding and module placement runs on the full desktop platform.</div>
+      <a href="https://ttui81.github.io/phantom/" target="_blank" class="gen-btn">
+        Open Desktop Platform
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+
+  </div>
+
+  <nav class="botnav">
+    <button class="nav-btn active" data-step="site">
+      <div class="nav-num">1</div>SITE
+    </button>
+    <button class="nav-btn" data-step="analyse">
+      <div class="nav-num">2</div>ANALYSE
+    </button>
+    <button class="nav-btn" data-step="program">
+      <div class="nav-num">3</div>PROGRAM
+    </button>
+    <button class="nav-btn" data-step="generate">
+      <div class="nav-num">4</div>GENERATE
+    </button>
+  </nav>
+</div>
+
+<script>
+window.MAPBOX_TOKEN = atob('cGsuZXlKMUlqb2liV0YwZEdWdmJXSWlMQ0poSWpvaVkyMXZabmgwTjJrME1HNTBNVEp5YzJKeWJYZHNiVzR4TUNKOS5pblFDSW9qZ21TYkNNSkJxeFNLaGx3');
+
+var PRESETS = [
+  {flag:'🇨🇱',name:'Torres del Paine',sub:'Patagonia, Chile',lat:-51.0500,lon:-72.8800,elev:'820',climate:'Sub-polar',climateSub:'Patagonian steppe',score:88},
+  {flag:'🇮🇸',name:'Vatnajökull',sub:'Iceland',lat:63.98773,lon:-16.47500,elev:'1650',climate:'Subarctic',climateSub:'Glacial margin',score:82},
+  {flag:'🇳🇴',name:'Adventdalen',sub:'Svalbard, Norway',lat:78.1950,lon:16.1000,elev:'55',climate:'Arctic',climateSub:'Tundra valley',score:79},
+  {flag:'🇨🇦',name:'Bow Valley',sub:'Banff, Canada',lat:51.1700,lon:-115.5600,elev:'1580',climate:'Continental',climateSub:'Mountain forest',score:91},
+  {flag:'🇲🇾',name:'Mount Kinabalu',sub:'Borneo, Malaysia',lat:6.0100,lon:116.6400,elev:'1900',climate:'Tropical',climateSub:'Montane forest',score:85},
+];
+
+var PROGRAMS = [
+  {id:'research',name:'Research Station',badge:'SCIENTIFIC',desc:'Long-term field research with lab modules, data storage and sleeping quarters.',occ:'2–8',mod:'4–8',dep:'2–4h'},
+  {id:'basecamp',name:'Alpine Base Camp',badge:'EXPEDITION',desc:'High-altitude operations supporting climbing or trekking with gear and rest zones.',occ:'4–12',mod:'5–10',dep:'3–5h'},
+  {id:'shelter',name:'Emergency Shelter',badge:'RESCUE',desc:'Rapid-deployment storm refuge or rescue operations. Minimal footprint.',occ:'6–20',mod:'3–6',dep:'1–2h'},
+  {id:'observatory',name:'Observatory',badge:'SCIENTIFIC',desc:'Remote observation for astronomy or wildlife sensing with zero light pollution.',occ:'2–4',mod:'3–5',dep:'2–3h'},
+  {id:'lodge',name:'Eco-Lodge',badge:'HOSPITALITY',desc:'Sustainable luxury accommodation in pristine environments, zero permanent trace.',occ:'4–10',mod:'6–12',dep:'4–6h'},
+];
+
+var S = { preset: null, program: null, mapReady: false };
+var map, marker;
+
+// ── INTRO → PLATFORM ──
+document.getElementById('cta-btn').addEventListener('click', launch);
+document.getElementById('btn-home').addEventListener('click', function() {
+  document.getElementById('platform').classList.remove('show');
+  document.getElementById('intro').style.display = '';
+});
+
+function launch() {
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('platform').classList.add('show');
+  if (!S.mapReady) initMap();
+}
+
+// ── NAV ──
+document.querySelectorAll('.nav-btn').forEach(function(b) {
+  b.addEventListener('click', function() { goStep(b.dataset.step); });
+});
+
+function goStep(id) {
+  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.step === id); });
+  document.querySelectorAll('.step').forEach(function(p) { p.classList.toggle('active', p.id === 'step-' + id); });
+  if (id === 'site') setTimeout(function(){ if(map) map.resize(); }, 80);
+}
+
+// ── MAP ──
+function initMap() {
+  if (S.mapReady) return;
+  mapboxgl.accessToken = window.MAPBOX_TOKEN;
+  map = new mapboxgl.Map({
+    container: 'mapbox',
+    style: 'mapbox://styles/mapbox/outdoors-v12',
+    center: [10, 25], zoom: 1.1,
+    projection: 'globe',
+    attributionControl: false,
+  });
+  map.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-left');
+  map.on('load', function() { S.mapReady = true; map.resize(); });
+  map.on('click', function(e) { pickCoords(e.lngLat.lat, e.lngLat.lng); });
+  buildPresets();
+  initSheet();
+}
+
+function buildPresets() {
+  var list = document.getElementById('preset-list');
+  list.innerHTML = '';
+  PRESETS.forEach(function(p) {
+    var el = document.createElement('div');
+    el.className = 'preset-row';
+    el.innerHTML = '<span class="preset-flag">' + p.flag + '</span>' +
+      '<div class="preset-info"><div class="preset-name">' + p.name + '</div>' +
+      '<div class="preset-sub">' + p.sub + '</div></div>' +
+      '<span class="preset-elev">~' + p.elev + 'm</span>';
+    el.addEventListener('click', function() { pickPreset(p); });
+    list.appendChild(el);
+  });
+}
+
+function pickPreset(p) {
+  S.preset = p;
+  document.querySelectorAll('.preset-row').forEach(function(r){ r.classList.remove('sel'); });
+  event.currentTarget.classList.add('sel');
+  if (map) {
+    map.flyTo({ center: [p.lon, p.lat], zoom: 7, speed: 1.4 });
+    if (marker) marker.remove();
+    var dot = document.createElement('div');
+    dot.style.cssText = 'width:14px;height:14px;border-radius:50%;background:var(--orange,#f36e30);border:2px solid #fff;box-shadow:0 0 0 4px rgba(243,110,48,.25)';
+    marker = new mapboxgl.Marker({ element: dot }).setLngLat([p.lon, p.lat]).addTo(map);
+  }
+  showSelected(p.name, p.lat.toFixed(4) + '°, ' + p.lon.toFixed(4) + '°');
+}
+
+function pickCoords(lat, lon) {
+  var p = { name: lat.toFixed(3) + '°, ' + lon.toFixed(3) + '°', lat: lat, lon: lon, elev: '—', climate: '—', climateSub: '—', score: 72 };
+  S.preset = p;
+  if (map) {
+    if (marker) marker.remove();
+    var dot = document.createElement('div');
+    dot.style.cssText = 'width:14px;height:14px;border-radius:50%;background:#f36e30;border:2px solid #fff;box-shadow:0 0 0 4px rgba(243,110,48,.25)';
+    marker = new mapboxgl.Marker({ element: dot }).setLngLat([lon, lat]).addTo(map);
+  }
+  showSelected(lat.toFixed(3) + '°N, ' + lon.toFixed(3) + '°E', 'Custom location');
+}
+
+function showSelected(name, coords) {
+  document.getElementById('sel-name').textContent = name;
+  document.getElementById('sel-coords').textContent = coords;
+  document.getElementById('sheet-presets').style.display = 'none';
+  document.getElementById('sel-info').style.display = 'block';
+  document.getElementById('sheet-label').textContent = 'Selected';
+  document.getElementById('sheet').classList.add('open');
+}
+
+// Sheet drag
+function initSheet() {
+  var sheet = document.getElementById('sheet');
+  var pill = document.getElementById('sheet-pill');
+  var tog = document.getElementById('sheet-toggle');
+  var startY, moved;
+
+  function openSheet() { sheet.classList.add('open'); tog.textContent = 'Hide ↓'; }
+  function closeSheet() { sheet.classList.remove('open'); tog.textContent = 'Show ↑'; }
+
+  tog.addEventListener('click', function() {
+    sheet.classList.contains('open') ? closeSheet() : openSheet();
+  });
+  pill.addEventListener('click', function() {
+    sheet.classList.contains('open') ? closeSheet() : openSheet();
+  });
+
+  sheet.addEventListener('touchstart', function(e) { startY = e.touches[0].clientY; moved = false; }, { passive: true });
+  sheet.addEventListener('touchmove', function(e) {
+    var dy = startY - e.touches[0].clientY;
+    if (Math.abs(dy) > 30) { moved = true; dy > 0 ? openSheet() : closeSheet(); }
+  }, { passive: true });
+}
+
+// Analyse
+document.getElementById('btn-analyse').addEventListener('click', function() {
+  if (!S.preset) return;
+  var p = S.preset;
+  document.getElementById('az-name').textContent = p.name;
+  document.getElementById('az-coords').textContent = p.lat.toFixed(4) + '°, ' + p.lon.toFixed(4) + '°';
+  document.getElementById('az-elev').textContent = p.elev || '—';
+  document.getElementById('az-climate').textContent = p.climate || '—';
+  document.getElementById('az-climate-sub').textContent = p.climateSub || '—';
+  var sc = p.score || 75;
+  setTimeout(function() {
+    document.getElementById('az-bar').style.width = sc + '%';
+    document.getElementById('az-score').textContent = sc + ' / 100';
+  }, 250);
+  document.querySelector('[data-step="analyse"]').classList.add('done');
+  goStep('analyse');
+});
+
+document.getElementById('btn-program').addEventListener('click', function() {
+  buildPrograms();
+  document.querySelector('[data-step="program"]').classList.add('done');
+  goStep('program');
+});
+
+// Programs
+function buildPrograms() {
+  var wrap = document.getElementById('prog-cards');
+  wrap.innerHTML = '';
+  PROGRAMS.forEach(function(p) {
+    var el = document.createElement('div');
+    el.className = 'prog-card' + (S.program === p.id ? ' sel' : '');
+    el.innerHTML = '<div class="prog-card-top"><div class="prog-card-name">' + p.name + '</div><div class="prog-badge">' + p.badge + '</div></div>' +
+      '<div class="prog-desc">' + p.desc + '</div>' +
+      '<div class="prog-stats">' +
+      '<div><div class="prog-stat-k">Occupancy</div><div class="prog-stat-v">' + p.occ + '</div></div>' +
+      '<div><div class="prog-stat-k">Modules</div><div class="prog-stat-v">' + p.mod + '</div></div>' +
+      '<div><div class="prog-stat-k">Deploy</div><div class="prog-stat-v">' + p.dep + '</div></div>' +
+      '</div>';
+    el.addEventListener('click', function() {
+      S.program = p.id;
+      wrap.querySelectorAll('.prog-card').forEach(function(c){ c.classList.remove('sel'); });
+      el.classList.add('sel');
+    });
+    wrap.appendChild(el);
+  });
+}
+
+document.getElementById('btn-generate').addEventListener('click', function() {
+  if (!S.program) {
+    document.querySelector('.prog-card').click();
+  }
+  var prog = PROGRAMS.find(function(x){ return x.id === S.program; }) || PROGRAMS[0];
+  document.getElementById('gen-title').textContent = prog.name;
+  document.getElementById('gen-tag').textContent = (S.preset ? S.preset.name + ' · ' : '') + prog.badge;
+  document.querySelector('[data-step="generate"]').classList.add('done');
+  goStep('generate');
+});
+</script>
+</body>
+</html>
